@@ -12,8 +12,6 @@ import {
   HelpCircle,
   X,
   Layers,
-  List,
-  Grid,
   Server
 } from 'lucide-react';
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { usePim } from '../context/PimContext';
+import { Product } from '../types';
 import { Package, Grid, List, Plus, Filter, X } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Card, { CardHeader, CardTitle, CardContent } from '../components/ui/Card';
@@ -8,20 +9,35 @@ import ProductFilter from '../components/products/ProductFilter';
 import ProductForm from '../components/products/ProductForm';
 
 const Products: React.FC = () => {
-  const { filteredProducts, categories, setFilterOptions, filterOptions, updateProduct, addProduct, deleteProduct, selectProduct } = usePim();
+  const { filteredProducts, products, categories, setFilterOptions, filterOptions, updateProduct, addProduct, deleteProduct, selectProduct } = usePim();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   
-  const handleAddProduct = (data: any) => {
+  const handleAddProduct = (data: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
     addProduct(data);
     setShowAddProduct(false);
   };
   
+  const handleUpdateProduct = (data: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
+    if (editingProduct) {
+      updateProduct({ ...editingProduct, ...data });
+      setEditingProduct(null);
+    }
+  };
+  
+  const handleCloseForm = () => {
+    setShowAddProduct(false);
+    setEditingProduct(null);
+  };
+  
   const handleProductEdit = (id: string) => {
-    selectProduct(id);
-    // In a real app, this would navigate to an edit page
-    alert(`Edit product ${id}`);
+    const product = products.find(p => p.id === id);
+    if (product) {
+      selectProduct(id);
+      setEditingProduct(product);
+    }
   };
   
   const handleProductDelete = (id: string) => {
@@ -66,14 +82,14 @@ const Products: React.FC = () => {
         />
       )}
       
-      {showAddProduct ? (
+      {showAddProduct || editingProduct ? (
         <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle>Add New Product</CardTitle>
+              <CardTitle>{editingProduct ? 'Edit Product' : 'Add New Product'}</CardTitle>
               <button
                 className="text-gray-500 hover:text-gray-700"
-                onClick={() => setShowAddProduct(false)}
+                onClick={handleCloseForm}
               >
                 <X size={20} />
               </button>
@@ -81,9 +97,11 @@ const Products: React.FC = () => {
           </CardHeader>
           <CardContent>
             <ProductForm
+              key={editingProduct?.id || 'new'}
               categories={categories}
-              onSubmit={handleAddProduct}
-              onCancel={() => setShowAddProduct(false)}
+              initialData={editingProduct || undefined}
+              onSubmit={editingProduct ? handleUpdateProduct : handleAddProduct}
+              onCancel={handleCloseForm}
             />
           </CardContent>
         </Card>

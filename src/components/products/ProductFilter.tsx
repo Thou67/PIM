@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { FilterOptions, Category } from '../../types';
 import Input from '../ui/Input';
-import Button from '../ui/Button';
 import { Search, Filter, X } from 'lucide-react';
 
 interface ProductFilterProps {

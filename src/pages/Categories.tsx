@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { usePim } from '../context/PimContext';
 import { Folder, Plus, ChevronRight, Package } from 'lucide-react';
 import Button from '../components/ui/Button';
@@ -19,7 +19,7 @@ const Categories: React.FC = () => {
   }, {} as Record<string, typeof categories>);
   
   // Function to get products count for a category and its children
-  const getProductsCount = (categoryId: string) => {
+  const getProductsCount = (categoryId: string): number => {
     const directProducts = products.filter(p => p.categoryId === categoryId).length;
     
     // Find child categories and count their products

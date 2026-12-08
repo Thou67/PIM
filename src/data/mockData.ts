@@ -221,7 +221,7 @@ export const products: Product[] = [
     ],
     createdAt: '2023-03-10T13:15:00Z',
     updatedAt: '2023-03-20T08:50:00Z',
-    status: 'low_stock',
+    status: 'published',
   },
   {
     id: 'prod9',

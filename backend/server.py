@@ -1,10 +1,7 @@
 import os
-from fastapi import FastAPI, HTTPException, Depends, File, UploadFile, BackgroundTasks
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from motor.motor_asyncio import AsyncIOMotorClient
 from contextlib import asynccontextmanager
-from typing import List, Optional
 import uvicorn
 from dotenv import load_dotenv
 
@@ -15,29 +12,20 @@ from routes.suppliers import router as suppliers_router
 from routes.dashboard import router as dashboard_router
 from routes.import_export import router as import_export_router
 from routes.auth import router as auth_router
+from database import connect_to_mongo, close_mongo_connection
 
 # Load environment variables
 load_dotenv()
 
-# Database connection
-client = None
-database = None
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    global client, database
-    client = AsyncIOMotorClient(os.getenv("MONGO_URL"))
-    database = client.get_default_database()
-    
-    # Store database in app state
-    app.state.db = database
-    
+    await connect_to_mongo()
     print("Connected to MongoDB")
     yield
     
     # Shutdown
-    client.close()
+    await close_mongo_connection()
     print("Disconnected from MongoDB")
 
 # Create FastAPI app

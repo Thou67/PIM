@@ -2,7 +2,7 @@ import React from 'react';
 import { usePim } from '../context/PimContext';
 import Card, { CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import StatCard from '../components/dashboard/StatCard';
-import { Package, Tag, Database, AlertTriangle, ShoppingCart, BarChart } from 'lucide-react';
+import { Package, Tag, Database, AlertTriangle, BarChart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button';
 
