@@ -2,7 +2,6 @@ import React from 'react';
 import { Product } from '../../types';
 import { getCategoryById } from '../../data/mockData';
 import Badge from '../ui/Badge';
-import { Link } from 'react-router-dom';
 import { Edit, Trash, Eye } from 'lucide-react';
 
 interface ProductCardProps {

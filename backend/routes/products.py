@@ -62,6 +62,31 @@ async def create_product(
     
     return product_dict
 
+@router.get("/low-stock/", response_model=List[Product])
+async def get_low_stock_products(
+    db: AsyncIOMotorDatabase = Depends(get_database),
+    threshold: int = Query(10, ge=0),
+    limit: int = Query(50, ge=1, le=200)
+):
+    """Get products with low stock"""
+    cursor = db.products.find({
+        "stock": {"$lt": threshold, "$gt": 0}
+    }).limit(limit)
+    
+    low_stock_products = await cursor.to_list(length=limit)
+    return low_stock_products
+
+@router.get("/out-of-stock/", response_model=List[Product])
+async def get_out_of_stock_products(
+    db: AsyncIOMotorDatabase = Depends(get_database),
+    limit: int = Query(50, ge=1, le=200)
+):
+    """Get products that are out of stock"""
+    cursor = db.products.find({"stock": 0}).limit(limit)
+    
+    out_of_stock_products = await cursor.to_list(length=limit)
+    return out_of_stock_products
+
 @router.get("/{product_id}", response_model=Product)
 async def get_product(
     product_id: str,
@@ -174,28 +199,3 @@ async def bulk_create_products(
     await db.products.insert_many(products_to_insert)
     
     return products_to_insert
-
-@router.get("/low-stock/", response_model=List[Product])
-async def get_low_stock_products(
-    db: AsyncIOMotorDatabase = Depends(get_database),
-    threshold: int = Query(10, ge=0),
-    limit: int = Query(50, ge=1, le=200)
-):
-    """Get products with low stock"""
-    cursor = db.products.find({
-        "stock": {"$lt": threshold, "$gt": 0}
-    }).limit(limit)
-    
-    low_stock_products = await cursor.to_list(length=limit)
-    return low_stock_products
-
-@router.get("/out-of-stock/", response_model=List[Product])
-async def get_out_of_stock_products(
-    db: AsyncIOMotorDatabase = Depends(get_database),
-    limit: int = Query(50, ge=1, le=200)
-):
-    """Get products that are out of stock"""
-    cursor = db.products.find({"stock": 0}).limit(limit)
-    
-    out_of_stock_products = await cursor.to_list(length=limit)
-    return out_of_stock_products

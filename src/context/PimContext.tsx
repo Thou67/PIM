@@ -69,21 +69,30 @@ export const PimProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const addProduct = (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const now = new Date().toISOString();
     const newProduct: Product = {
       ...product,
-      id: `prod${productList.length + 1}`,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      id: typeof crypto !== 'undefined' && crypto.randomUUID
+        ? `prod-${crypto.randomUUID()}`
+        : `prod-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      createdAt: now,
+      updatedAt: now,
     };
-    setProductList([...productList, newProduct]);
+    setProductList((prev) => [...prev, newProduct]);
   };
 
   const updateProduct = (updatedProduct: Product) => {
-    setProductList(productList.map((p) => (p.id === updatedProduct.id ? updatedProduct : p)));
+    const productWithTimestamp = {
+      ...updatedProduct,
+      updatedAt: new Date().toISOString(),
+    };
+    setProductList((prev) =>
+      prev.map((p) => (p.id === productWithTimestamp.id ? productWithTimestamp : p))
+    );
   };
 
   const deleteProduct = (id: string) => {
-    setProductList(productList.filter((p) => p.id !== id));
+    setProductList((prev) => prev.filter((p) => p.id !== id));
   };
 
   const selectProduct = (id: string | null) => {

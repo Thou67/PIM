@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, Search, Bell, User, Settings } from 'lucide-react';
+import { Menu, Search, Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 

@@ -3,7 +3,7 @@ import { Upload, FileUp, RefreshCw, AlertTriangle } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
-import { ImportResult, ImportError } from '../types';
+import { ImportResult } from '../types';
 
 const Import: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);

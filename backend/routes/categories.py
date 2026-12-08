@@ -73,6 +73,25 @@ async def create_category(
     
     return category_dict
 
+@router.get("/tree/", response_model=List[Category])
+async def get_category_tree(
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Get the complete category tree structure"""
+    
+    # Get all categories
+    cursor = db.categories.find({})
+    all_categories = await cursor.to_list(length=None)
+    
+    # Update product counts
+    for category in all_categories:
+        product_count = await db.products.count_documents({"category_id": category["id"]})
+        category["product_count"] = product_count
+    
+    # Build tree structure (for simplicity, returning flat list with parent_id)
+    # Frontend can build the tree structure
+    return all_categories
+
 @router.get("/{category_id}", response_model=Category)
 async def get_category(
     category_id: str,
@@ -195,22 +214,3 @@ async def get_category_children(
     children = await cursor.to_list(length=None)
     
     return children
-
-@router.get("/tree/", response_model=List[Category])
-async def get_category_tree(
-    db: AsyncIOMotorDatabase = Depends(get_database)
-):
-    """Get the complete category tree structure"""
-    
-    # Get all categories
-    cursor = db.categories.find({})
-    all_categories = await cursor.to_list(length=None)
-    
-    # Update product counts
-    for category in all_categories:
-        product_count = await db.products.count_documents({"category_id": category["id"]})
-        category["product_count"] = product_count
-    
-    # Build tree structure (for simplicity, returning flat list with parent_id)
-    # Frontend can build the tree structure
-    return all_categories
